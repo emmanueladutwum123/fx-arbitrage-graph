@@ -1,0 +1,730 @@
+% Free money in a circle?  Math 280 final presentation (Emmanuel Adutwum)
+% Compiles with pdfLaTeX (Overleaf default) or XeLaTeX. Bibliography: BibTeX, references.bib.
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{amsmath}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,backgrounds,fit,decorations.pathreplacing,shadows}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[most]{tcolorbox}
+\usepackage{cancel}
+\usepackage{qrcode}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{pifont}
+\usepackage[numbers,sort&compress]{natbib}
+\urlstyle{same}
+
+% ---------------------------------------------------------------- colours
+\definecolor{ink}{HTML}{1F2430}
+\definecolor{paper}{HTML}{FBF8F3}
+\definecolor{sea}{HTML}{1F6F78}
+\definecolor{seafog}{HTML}{E3EEEE}
+\definecolor{ember}{HTML}{D2601A}
+\definecolor{emberfog}{HTML}{FBE6D6}
+\definecolor{mist}{HTML}{7D838C}
+\definecolor{line}{HTML}{D8D2C6}
+
+% ---------------------------------------------------------------- beamer look
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=sea}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{framesubtitle}{fg=sea}
+\setbeamercolor{alerted text}{fg=ember}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries,family=\biolinum}
+\setbeamerfont{framesubtitle}{size=\footnotesize,shape=\scshape,family=\rmfamily}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.95cm,text margin right=0.95cm}
+\setbeamertemplate{itemize item}{\color{ember}\raisebox{1.5pt}{\rule{4pt}{4pt}}}
+\setbeamertemplate{itemize subitem}{\color{mist}\textendash}
+\setbeamertemplate{enumerate item}{\color{ember}\bfseries\insertenumlabel.}
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setbeamercolor{bibliography entry author}{fg=ink}
+\setbeamercolor{bibliography entry title}{fg=ink}
+\setbeamercolor{bibliography entry location}{fg=mist}
+\setbeamercolor{bibliography entry note}{fg=mist}
+
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \vskip0.32cm
+  \ifx\insertframesubtitle\@empty\else
+    {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}\vskip1pt
+  \fi
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}
+  \vskip3pt{\color{ember}\rule{1.5cm}{1.6pt}}\vskip-8pt
+}
+\makeatother
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{\hspace{0.95cm}%
+    {\color{mist}\scriptsize Free money in a circle?\enspace\textperiodcentered\enspace Math 280}%
+    \hfill{\color{mist}\scriptsize\insertframenumber}\hspace{0.95cm}}%
+  \vskip0.32cm}
+
+% ---------------------------------------------------------------- boxes
+\newtcolorbox{thm}[1]{enhanced,colback=seafog,colframe=sea,boxrule=0pt,leftrule=2.6pt,
+  sharp corners,left=7pt,right=7pt,top=4pt,bottom=4pt,before skip=4pt,after skip=4pt,
+  title={#1},coltitle=sea,fonttitle=\bfseries,attach title to upper={\ }}
+\newtcolorbox{keyidea}{enhanced,colback=emberfog,colframe=ember,boxrule=0pt,leftrule=2.6pt,
+  sharp corners,left=7pt,right=7pt,top=5pt,bottom=5pt,before skip=5pt,after skip=4pt}
+\newtcolorbox{pf}{enhanced,colback=white,colframe=line,boxrule=0.4pt,sharp corners,
+  left=7pt,right=7pt,top=3pt,bottom=3pt,before skip=3pt,after skip=3pt,fontupper=\footnotesize}
+
+% ---------------------------------------------------------------- tikz styles
+\tikzset{
+  cur/.style={circle,draw=sea,line width=1pt,fill=white,minimum size=10mm,inner sep=0pt,
+              font=\small\bfseries\biolinum,text=ink},
+  hot/.style={cur,draw=ember,fill=emberfog},
+  ghost/.style={circle,draw=mist,dashed,line width=0.8pt,fill=paper,minimum size=9mm,
+              inner sep=0pt,font=\small\itshape,text=mist},
+  arr/.style={-{Stealth[length=2.4mm]},line width=0.9pt,draw=sea!75},
+  hotarr/.style={-{Stealth[length=3mm]},line width=1.8pt,draw=ember},
+  faint/.style={line width=0.6pt,draw=line},
+  lbl/.style={font=\footnotesize,fill=paper,inner sep=1.5pt,text=ink},
+  amt/.style={font=\small\bfseries,text=ink,fill=white,draw=line,rounded corners=2pt,inner sep=3pt},
+  invisible/.style={opacity=0},
+  visible on/.style={alt={#1{}{invisible}}},
+  alt/.code args={<#1>#2#3}{\alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}},
+}
+\newcommand{\keycap}[1]{\tikz[baseline=(k.base)]\node[draw=ink!55,fill=white,rounded corners=2pt,
+  inner sep=2.5pt,minimum width=5.5mm,font=\footnotesize\bfseries,line width=.6pt] (k) {#1};}
+\newcommand{\sources}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,font=\scriptsize,text=mist,inner sep=0pt]
+      at ($(current page.south west)+(0.95cm,0.78cm)$) {#1};
+  \end{tikzpicture}}
+\newcommand{\demourl}{https://emmanueladutwum123.github.io/fx-arbitrage-graph/}
+\newcommand{\demoshort}{emmanueladutwum123.github.io/fx-arbitrage-graph}
+\pgfplotsset{barlegend/.style={legend image code/.code={\draw[##1,draw=none] (0cm,-0.1cm) rectangle (0.3cm,0.12cm);}}}
+\newcommand{\bignum}[1]{{\fontsize{30}{30}\selectfont\color{ember}\bfseries\biolinum #1}}
+\newcommand{\yes}{{\color{sea}\ding{51}}}
+\newcommand{\no}{{\color{ember}\ding{55}}}
+
+% five-currency market used by the demo, on a pentagon
+\newcommand{\pentagon}[1]{%
+  \foreach \name/\ang in {USD/90,EUR/162,GBP/234,JPY/306,GHS/18}
+    \coordinate (P\name) at (\ang:#1);}
+
+\begin{document}
+
+% ======================================================================= 1
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \begin{scope}[shift={($(current page.center)+(4.1,0.15)$)}]
+    \pentagon{2.35}
+    \foreach \a/\b in {USD/EUR,USD/GBP,USD/JPY,USD/GHS,EUR/GBP,EUR/JPY,EUR/GHS,GBP/JPY,GBP/GHS,JPY/GHS}
+      \draw[faint] (P\a) -- (P\b);
+    \draw[hotarr] (PGHS) to[bend right=14] (PEUR);
+    \draw[hotarr] (PEUR) to[bend right=14] (PJPY);
+    \draw[hotarr] (PJPY) to[bend right=14] (PGHS);
+    \foreach \n in {USD,GBP} \node[cur,minimum size=11mm] at (P\n) {\n};
+    \foreach \n in {EUR,JPY,GHS} \node[hot,minimum size=11mm] at (P\n) {\n};
+    \node[font=\small\itshape,text=ember] at (0,-3.05) {$1.000 \to 1.006$ around the loop};
+  \end{scope}
+\end{tikzpicture}
+\vskip1.2cm
+\begin{minipage}{0.56\textwidth}\raggedright
+  {\color{sea}\scshape\small Math 280\enspace\textperiodcentered\enspace Discrete Mathematics\par}
+  \vskip8pt
+  {\biolinum\bfseries\fontsize{30}{33}\selectfont Free money\\[2pt] in a circle?\par}
+  \vskip10pt
+  {\color{ember}\rule{1.8cm}{2pt}\par}
+  \vskip8pt
+  {\large Currency arbitrage, negative cycles, and a proof that Bellman--Ford finds them\par}
+  \vskip16pt
+  {\bfseries Emmanuel Adutwum\par}
+  \vskip2pt
+  {\small\color{mist} Prof.\ Katherine Perry\enspace\textperiodcentered\enspace Soka University\par}
+  \vskip10pt
+  {\footnotesize\color{mist} Live demo\par}\vskip1pt
+  {\footnotesize\href{\demourl}{\color{sea}\demoshort}\par}
+\end{minipage}
+\end{frame}
+
+% ======================================================================= 2
+\begin{frame}{Can you make money just by trading in a circle?}
+\sources{Sample rates from the demo: 0.05\% cost per trade, one mispriced EUR$\to$JPY quote.}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.82]
+  \node[cur,minimum size=12mm,font=\bfseries\biolinum] (U) at (0,2.15) {USD};
+  \node[cur,minimum size=13mm,font=\bfseries\biolinum] (E) at (-2.75,-1.25) {EUR};
+  \node[cur,minimum size=13mm,font=\bfseries\biolinum] (J) at (2.75,-1.25) {JPY};
+  \draw[hotarr] (U) to[bend right=16] node[lbl,left=3pt] {$\times\,0.91954$} (E);
+  \draw[hotarr] (E) to[bend right=16] node[lbl,below=2pt] {$\times\,165.58$} (J);
+  \node[font=\scriptsize\itshape,text=ember,align=center] at (0,-0.55) {this quote is\\0.8\% too high};
+  \draw[hotarr] (J) to[bend right=16] node[lbl,right=3pt] {$\times\,0.0066633$} (U);
+  \node[amt,anchor=south east] at ($(U.north west)+(0.05,-0.05)$) {start\enspace\$1{,}000{,}000};
+  \node[amt,anchor=south west,draw=ember,text=ember] at ($(U.north east)+(-0.05,-0.05)$) {end\enspace\$1{,}006{,}489};
+  \node[amt,anchor=north] at ($(E.south)+(0,-0.12)$) {\texteuro\,919{,}540};
+  \node[amt,anchor=north] at ($(J.south)+(0,-0.12)$) {\textyen\,151{,}048{,}838};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}
+\vskip0.2cm
+{\Large Three trades.\par}
+\vskip2pt
+{\Large Nothing built, nothing risked.\par}
+\vskip6pt
+{\fontsize{30}{32}\selectfont\bfseries\color{ember} +\$6{,}489\par}
+\vskip8pt
+\pause
+{\large\itshape Is this free money?\par}
+\vskip3pt
+Traders call it \alert{arbitrage}. Today:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+  \item model it as a graph,
+  \item prove an algorithm finds it,
+  \item test it on real markets.
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ======================================================================= 3
+\begin{frame}{Currencies are vertices, prices are directed edges}
+\framesubtitle{The model}
+\begin{columns}[T]
+\begin{column}{0.43\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[cur,minimum size=13mm] (U) at (0,0) {USD};
+  \node[cur,minimum size=13mm] (E) at (4.2,0) {EUR};
+  \draw[arr,line width=1.3pt] (U) to[bend left=28] node[lbl,above=1pt] {$r(\mathrm{USD},\mathrm{EUR})=0.91954$} (E);
+  \draw[arr,line width=1.3pt,draw=mist] (E) to[bend left=28] node[lbl,below=1pt] {$r(\mathrm{EUR},\mathrm{USD})=1.08641$} (U);
+  \node[font=\small,align=center,text=ink] at (2.1,-2.25)
+     {$0.91954\times1.08641 = \mathbf{0.99900}<1$};
+  \node[font=\footnotesize\itshape,text=mist,align=center] at (2.1,-2.85)
+     {there and back loses a little:\\ you buy at the ask, sell at the bid};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.53\textwidth}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Directed graph $G=(V,E)$, with $n=|V|$ currencies.
+  \item Edge $u\to v$ has a \emph{rate} $r(u,v)>0$:\\ one unit of $u$ buys $r(u,v)$ units of $v$.
+  \item Fees are already taken out, so every edge is a trade you could really make.
+  \item A cycle $C$ multiplies your money by $R(C)=\prod_{(u,v)\in C} r(u,v)$.
+\end{itemize}
+\begin{keyidea}
+\textbf{Arbitrage} = a cycle $C$ with $R(C)>1$.
+\end{keyidea}
+\end{column}
+\end{columns}
+\vskip4pt
+{\small\color{mist}Checking cycles one by one is hopeless: 10 currencies already have 1{,}112{,}073 of them.}
+\sources{Graph terms as in Rosen \cite{rosen2019}; the arbitrage model is a classic exercise in CLRS \cite{clrs2022}.}
+\end{frame}
+
+% ======================================================================= 4
+\begin{frame}{Products are hard, sums are easy}
+\framesubtitle{The key step: weigh each edge by $-\log r$}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.6cm,height=4.9cm,axis lines=left,xmin=0,xmax=3.2,ymin=-1.3,ymax=2.6,
+    xlabel={rate $r$},ylabel={weight $w=-\ln r$},
+    xtick={0,1,2,3},ytick={-1,0,1,2},tick label style={font=\footnotesize},
+    label style={font=\small},axis line style={mist},tick style={mist},clip=false]
+  \fill[emberfog] (axis cs:1,-1.3) rectangle (axis cs:3.2,0);
+  \draw[mist,dashed] (axis cs:0,0) -- (axis cs:3.2,0);
+  \addplot[domain=0.075:3.2,samples=160,sea,line width=1.6pt] {-ln(x)};
+  \node[font=\footnotesize\itshape,text=ember,align=center] at (axis cs:2.35,-0.3)
+      {rate $>1$ $\Rightarrow$ weight $<0$};
+  \addplot[only marks,mark=*,mark size=2pt,ember] coordinates {(1.2658,-0.2357)};
+  \node[font=\scriptsize,anchor=east] at (axis cs:1.18,-0.42) {GBP$\to$USD $\approx1.27$};
+  \addplot[only marks,mark=*,mark size=2pt,sea] coordinates {(0.92,0.0834)};
+  \node[font=\scriptsize,anchor=south west] at (axis cs:0.95,0.12) {USD$\to$EUR $\approx0.92$};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.53\textwidth}
+\begin{thm}{Theorem 1.}
+With $w(u,v)=-\log r(u,v)$, a cycle $C$ is an arbitrage \emph{iff} $w(C)<0$.
+\end{thm}
+\vskip-2pt
+{\small
+\begin{align*}
+R(C)>1 &\iff \log R(C)>0           && \text{\color{mist}\footnotesize log is strictly increasing}\\
+       &\iff \textstyle\sum_{C}\log r(u,v)>0   && \text{\color{mist}\footnotesize log of a product = sum of logs}\\
+       &\iff \textstyle\sum_{C}-\log r(u,v)<0  && \text{\color{mist}\footnotesize multiply by $-1$}
+\end{align*}}
+{\small Each step reverses, so it is a true ``iff''.\par}
+\begin{keyidea}
+Arbitrage = a \textbf{negative-weight cycle}: exactly what shortest-path algorithms detect.
+\end{keyidea}
+\end{column}
+\end{columns}
+\sources{Standard reduction; see CLRS \cite{clrs2022} and Cherkassky \& Goldberg \cite{cherkassky1999}.}
+\end{frame}
+
+% ======================================================================= 5
+\begin{frame}{Bellman--Ford: relax every edge, round after round}
+\framesubtitle{The algorithm}
+\begin{columns}[T]
+\begin{column}{0.40\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8,transform shape]
+  \node[ghost] (s) at (0,2.2) {$s$};
+  \foreach \n/\x in {USD/-2.4,EUR/-0.8,JPY/0.8,GHS/2.4}
+    { \node[cur] (\n) at (\x,0.35) {\n};
+      \draw[-{Stealth[length=2mm]},mist,dashed,line width=0.7pt] (s) -- node[font=\scriptsize,text=mist,fill=paper,inner sep=1pt] {0} (\n); }
+  \node[font=\footnotesize\itshape,text=mist,align=center] at (0,-0.7)
+     {a virtual source reaches everything,\\so every distance starts at $d(v)=0$};
+  % one relaxation
+  \node[cur,minimum size=11mm,align=center,font=\footnotesize] (u) at (-1.6,-2.45) {$u$\\[-2pt]$d{=}2$};
+  \node[hot,minimum size=11mm,align=center,font=\footnotesize] (v) at (1.6,-2.45) {$v$\\[-2pt]$d{=}\cancel{1}\,{-1}$};
+  \draw[arr,line width=1.3pt] (u) -- node[lbl,above] {$w=-3$} (v);
+  \node[font=\footnotesize,align=center] at (0,-3.6)
+     {$2+(-3)=-1<1$:\ update $d(v)$, set $\mathrm{pred}(v)=u$};
+\end{tikzpicture}
+
+\end{column}
+\begin{column}{0.56\textwidth}
+\begin{tcolorbox}[enhanced,colback=white,colframe=line,boxrule=0.4pt,sharp corners,
+   left=8pt,top=3pt,bottom=3pt,fontupper=\footnotesize]
+\textbf{for} round $k=1,2,\dots,n$:\\
+\hspace*{1.2em}\textbf{for} each edge $(u,v)$:\\
+\hspace*{2.4em}\textbf{if} $d(u)+w(u,v)<d(v)$:\\
+\hspace*{3.6em}$d(v)\gets d(u)+w(u,v)$;\enspace $\mathrm{pred}(v)\gets u$\\
+\hspace*{1.2em}\textbf{if} nothing changed: \textbf{return} ``no arbitrage''\\
+\textbf{if} round $n$ changed something: follow $\mathrm{pred}$ $\Rightarrow$ \alert{the cycle}
+\end{tcolorbox}
+\vskip2pt
+Two facts drive the proof:
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \textbf{Invariant.} Every $d(v)$ is the weight of a real walk from $s$ to $v$.
+  \item \textbf{Round lemma} (induction on $k$). After round $k$, $d(v)\le$ the best walk to $v$ that uses at most $k$ trades.
+\end{itemize}
+\end{column}
+\end{columns}
+\sources{Bellman \cite{bellman1958}, Ford \cite{ford1956}, Moore \cite{moore1959}; presentation follows CLRS \cite{clrs2022}.}
+\end{frame}
+
+% ======================================================================= 6
+\begin{frame}{Why $n-1$ rounds are enough}
+\framesubtitle{Theorem and proof, part 1}
+\begin{columns}[T]
+\begin{column}{0.40\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85,transform shape]
+  \node[ghost] (s) at (0,0) {$s$};
+  \node[cur] (a) at (2,0) {$a$};
+  \node[cur] (v) at (4,0) {$v$};
+  \node[cur,draw=ember] (b) at (1.2,1.9) {$b$};
+  \node[cur,draw=ember] (c) at (2.8,1.9) {$c$};
+  \draw[arr] (s) -- (a);
+  \draw[arr] (a) -- (v);
+  \draw[-{Stealth[length=2.4mm]},line width=1pt,ember,dashed] (a) -- (b);
+  \draw[-{Stealth[length=2.4mm]},line width=1pt,ember,dashed] (b) -- (c);
+  \draw[-{Stealth[length=2.4mm]},line width=1pt,ember,dashed] (c) -- (a);
+  \node[text=ember,font=\Large] at (3.55,1.1) {\ding{34}};
+  \node[font=\footnotesize,text=ember,align=center] at (2,2.85) {a loop with weight $\ge0$};
+  \node[font=\footnotesize,align=center] at (2,-1.0)
+      {walk $s\,a\,b\,c\,a\,v$ \;$\longrightarrow$\; path $s\,a\,v$};
+  \node[font=\footnotesize\itshape,text=mist,align=center] at (2,-1.6)
+      {cutting the loop never makes it heavier};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.56\textwidth}
+\begin{thm}{Lemma (handout, Problem 4a).}
+A path in $G$ has at most $n-1$ edges: $k$ edges visit $k+1$ distinct vertices, so $k+1\le n$.
+\end{thm}
+\begin{thm}{Theorem 2.}
+If $G$ has no negative cycle, then after round $n-1$, $d(v)=\delta(v)$, the true shortest distance, for every $v$.
+\end{thm}
+\begin{pf}
+\textit{Proof.} A walk that repeats a vertex contains a cycle. Its weight is $\ge0$, so deleting it does not increase the weight. Repeat until no vertex repeats: some shortest walk is a \emph{path}, so it has $\le n-1$ edges.
+Round lemma: $d(v)\le\delta(v)$ after round $n-1$. Invariant: $d(v)\ge\delta(v)$. So $d(v)=\delta(v)$. $\blacksquare$
+\end{pf}
+\end{column}
+\end{columns}
+\sources{Full proofs with every lemma: \texttt{docs/theory.md} in the repository \cite{adutwum2026}.}
+\end{frame}
+
+% ======================================================================= 7
+\begin{frame}{Round $n$ detects arbitrage}
+\framesubtitle{Theorem and proof, part 2}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85,transform shape]
+  \node[hot] (x0) at (0,1.6) {$x_0$};
+  \node[hot] (x1) at (1.6,0) {$x_1$};
+  \node[hot] (x2) at (0,-1.6) {$x_2$};
+  \node[hot] (x3) at (-1.6,0) {$x_3$};
+  \draw[hotarr] (x0) to[bend left=22] (x1);
+  \draw[hotarr] (x1) to[bend left=22] (x2);
+  \draw[hotarr] (x2) to[bend left=22] (x3);
+  \draw[hotarr] (x3) to[bend left=22] (x0);
+  \node[font=\small,align=center] at (0,0) {$w(C)<0$};
+  \node[font=\footnotesize\itshape,text=mist,align=center] at (0,-2.75)
+     {like a lap of a running track:\\you finish where you started};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.60\textwidth}
+\begin{thm}{Theorem 3.}
+Round $n$ changes some $d(v)$ $\iff$ $G$ has a negative cycle.
+\end{thm}
+\begin{pf}
+($\Rightarrow$, contrapositive.) No negative cycle $\Rightarrow$ $d=\delta$ after round $n-1$ (Thm.~2), and true distances satisfy $\delta(v)\le\delta(u)+w(u,v)$. Nothing can relax in round $n$.
+
+\smallskip
+($\Leftarrow$, contradiction.) Let $C=x_0\to\cdots\to x_k=x_0$ with $w(C)<0$, and suppose round $n$ changed nothing. Then $d(x_i)\le d(x_{i-1})+w(x_{i-1},x_i)$ for every $i$. Add all $k$:
+\[
+\cancel{\textstyle\sum_{i=1}^{k} d(x_i)}\;\le\;\cancel{\textstyle\sum_{i=1}^{k} d(x_{i-1})}\;+\;w(C)
+\quad\Longrightarrow\quad 0\le w(C).
+\]
+Each vertex of $C$ appears once on each side. Contradiction. $\blacksquare$
+\end{pf}
+{\footnotesize\textbf{Getting the trade:} walk back $n$ steps along $\mathrm{pred}$. You land on a cycle of pointers, and every such cycle is negative (Appendix A2).\par}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ======================================================================= 8
+\begin{frame}{Live demo: a fair market, then one bad price}
+\framesubtitle{Let's run it}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0pt,drop shadow={opacity=0.25,shadow xshift=1.2pt,shadow yshift=-1.2pt}]
+     (img) {\href{\demourl}{\includegraphics[width=0.84\linewidth]{demo.png}}};
+  \draw[line,line width=0.6pt] (img.south west) rectangle (img.north east);
+\end{tikzpicture}
+\vskip5pt
+\begin{tikzpicture}
+  \node[fill=white,draw=line,inner sep=3pt] (q) {\qrcode[height=1.4cm]{\demourl}};
+  \node[anchor=west,align=left,font=\small] at ($(q.east)+(0.25,0)$)
+    {\href{\demourl}{\color{sea}\bfseries emmanueladutwum123.github.io/}\\
+     \href{\demourl}{\color{sea}\bfseries fx-arbitrage-graph}\\[3pt]
+     {\scriptsize\color{mist}scan to try it on your phone}};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.41\textwidth}
+\raggedright
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}c@{\hspace{8pt}}>{\raggedright\arraybackslash}p{0.8\linewidth}@{}}
+\keycap{F}       & \textbf{Fair market.} Round 2 changes nothing, so stop: no arbitrage. \\
+\keycap{$\to$}   & Step one round at a time. \\
+\keycap{M}       & \textbf{Mispriced} EUR$\to$JPY (+0.8\%). Round 5 still improves: \alert{orange cycle} and the trade. \\
+\keycap{L}       & \textbf{Live snapshot} of real Kraken and Binance.US prices, with and without fees. \\
+\end{tabular}
+\vskip10pt
+{\footnotesize\color{mist}Runs in the browser with the same algorithm as the Python package. No Wi-Fi? Appendix A1 has the same run as a table.\par}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ======================================================================= 9
+\begin{frame}{Two hours of real prices: the cycles are there, the profit isn't}
+\framesubtitle{Real data}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,bar width=19pt,width=7.4cm,height=4.6cm,ymin=0,ymax=118,
+    symbolic x coords={Kraken,Binance.US,Both venues},xtick=data,
+    ylabel={\% of snapshots with a cycle},ytick={0,25,50,75,100},
+    tick label style={font=\footnotesize},label style={font=\small},
+    axis lines*=left,axis line style={mist},tick style={draw=none},
+    ymajorgrids,grid style={line,line width=0.4pt},enlarge x limits=0.22,
+    legend style={draw=none,fill=none,font=\footnotesize,at={(0.5,1.02)},anchor=south,legend columns=2},
+    barlegend,
+    nodes near coords,nodes near coords align={vertical},
+    every node near coord/.append style={font=\footnotesize\bfseries},
+    point meta=explicit symbolic]
+  \addplot[fill=sea,draw=none,every node near coord/.append style={text=sea}]
+     coordinates {(Kraken,100)[100\%] (Binance.US,99.5)[99.5\%] (Both venues,100)[100\%]};
+  \addplot[fill=ember,draw=none,visible on=<2->,
+           every node near coord/.append style={text=ember,visible on=<2->}]
+     coordinates {(Kraken,0)[0\%] (Binance.US,6.6)[6.6\%] (Both venues,13.8)[13.8\%]};
+  \legend{no fees,real taker fees}
+\end{axis}
+\end{tikzpicture}
+\vskip-2pt
+{\scriptsize\color{mist}1{,}440 snapshots, one every 5\,s, 22 Nov 2026 (UTC), $\approx$680 assets\par}
+\end{column}
+\begin{column}{0.44\textwidth}
+\only<1>{%
+\vskip0.6cm
+{\large Without fees, almost \emph{every} snapshot has a profitable loop.\par}
+\vskip14pt
+{\large\itshape\color{ember} Your guess: what happens after real fees?\par}
+\vskip14pt
+{\small\color{mist}Fees: Kraken 0.80\% per trade, Binance.US 0.02\% per trade.}
+}
+\only<2>{%
+{\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lr@{}}
+\toprule
+market and fee & best loop seen\\
+\midrule
+ECB reference rates & none\\
+Kraken, no fees & \$61 on \$56{,}560\\
+Kraken, 0.80\% & \alert{none}\\
+Binance.US, 0.02\% & $\le$ \$0.0015\\
+both venues, real fees & \$0.05 on \$13\\
+\bottomrule
+\end{tabular}}
+\vskip6pt
+{\footnotesize Most no-fee cycles last a single snapshot ($\le5$\,s).\par}
+\begin{keyidea}
+{\small The negative cycles are really there. \textbf{Fees erase them.}\par}
+\end{keyidea}
+}
+\end{column}
+\end{columns}
+\sources{Data: Kraken \cite{krakenapi}, Binance.US \cite{binanceusapi}, ECB \cite{ecbrates}; analysis in \cite{adutwum2026}. Economics: Fama \cite{fama1970}, Shleifer \& Vishny \cite{shleifer1997}.}
+\end{frame}
+
+% ======================================================================= 10
+\begin{frame}{Why not Dijkstra? And what does it cost?}
+\framesubtitle{Why this algorithm}
+\begin{columns}[T]
+\begin{column}{0.38\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85,transform shape]
+  \node[ghost] (s) at (0,0) {$s$};
+  \node[cur] (a) at (3.2,0) {$a$};
+  \node[cur] (b) at (1.6,-2.2) {$b$};
+  \draw[arr] (s) -- node[lbl,above] {1} (a);
+  \draw[arr] (s) -- node[lbl,left] {2} (b);
+  \draw[hotarr,line width=1.3pt] (b) -- node[lbl,right] {$-2$} (a);
+  \node[font=\footnotesize,align=left,anchor=north] at (1.6,-3.0)
+    {Dijkstra settles $a$ at $1$ forever. \no\\[1pt] The route $s\to b\to a$ costs $0$. \yes};
+\end{tikzpicture}
+\vskip6pt
+{\small Dijkstra needs $w\ge0$. Our graph is full of negative edges, and with a negative cycle there is no shortest path at all.\par}
+\end{column}
+\begin{column}{0.58\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[ymode=log,width=7.8cm,height=4.7cm,xmin=3,xmax=12,xtick={3,4,...,12},
+    xlabel={currencies $n$ (every pair quoted both ways)},ylabel={count},
+    tick label style={font=\footnotesize},label style={font=\small},
+    axis lines*=left,axis line style={mist},ymajorgrids,grid style={line,line width=0.4pt},
+    legend style={draw=none,fill=paper,font=\scriptsize,at={(0.03,0.97)},anchor=north west,inner sep=1pt}]
+  \addplot[ember,line width=1.5pt,mark=*,mark size=1.6pt] coordinates
+    {(3,5)(4,20)(5,84)(6,409)(7,2365)(8,16064)(9,125664)(10,1112073)(11,10976173)(12,119481284)};
+  \addplot[sea,line width=1.5pt,mark=square*,mark size=1.6pt] coordinates
+    {(3,18)(4,48)(5,100)(6,180)(7,294)(8,448)(9,648)(10,900)(11,1210)(12,1584)};
+  \legend{every cycle (brute force),Bellman--Ford: $n\cdot n(n-1)$ checks}
+  \node[font=\scriptsize,anchor=north west,text=ember] at (axis cs:10.05,1112073) {1{,}112{,}073};
+  \node[font=\scriptsize,anchor=north,text=sea] at (axis cs:10,700) {900};
+\end{axis}
+\end{tikzpicture}
+\vskip2pt
+{\small Bellman--Ford: $\le n$ rounds $\times$ $|E|$ edges $=O(VE)$, so $O(n^3)$ on a complete market.\par}
+\end{column}
+\end{columns}
+\sources{Dijkstra \cite{dijkstra1959}; complexity as in CLRS \cite{clrs2022}; cycle count derived in Appendix A3.}
+\end{frame}
+
+% ======================================================================= 11
+\begin{frame}{Your turn}
+\framesubtitle{Discussion\enspace\textperiodcentered\enspace talk to your neighbour for 30 seconds}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+{\Large Bellman--Ford finds \emph{a} profitable loop.\par}
+\vskip4pt
+{\Large\bfseries\color{ember} Can we quickly find the \emph{most} profitable one?\par}
+\vskip6pt
+{\small\color{mist}(Most negative simple cycle: each currency used at most once.)\par}
+\vskip6pt
+\uncover<2->{\textbf{Hint.} Give every edge weight $-1$. In a graph with $n$ vertices, which simple cycle is the most negative?\par}
+\vskip2pt
+\uncover<3->{%
+\begin{keyidea}
+Weight $-n$ is possible \emph{iff} there is a cycle through every vertex: a \textbf{Hamiltonian cycle}. So ``find the best loop'' is NP-hard, while ``find a loop'' takes $O(VE)$.
+\end{keyidea}}
+\end{column}
+\begin{column}{0.38\textwidth}
+\centering
+\uncover<2->{%
+\begin{tikzpicture}
+  \pentagon{1.6}
+  \foreach \a/\b in {USD/JPY,EUR/GHS,GBP/GHS,USD/GBP}
+     \draw[faint,line width=0.9pt] (P\a) -- (P\b);
+  \only<2>{\foreach \a/\b in {USD/EUR,EUR/GBP,GBP/JPY,JPY/GHS,GHS/USD}
+     \draw[arr] (P\a) -- (P\b);}
+  \only<3>{\foreach \a/\b in {USD/EUR,EUR/GBP,GBP/JPY,JPY/GHS,GHS/USD}
+     \draw[hotarr] (P\a) -- (P\b);}
+  \foreach \n in {USD,EUR,GBP,JPY,GHS} \node[cur] at (P\n) {\n};
+  \node[font=\footnotesize,text=mist] at (0,-2.1) {every edge: $w=-1$};
+  \only<3>{\node[font=\footnotesize,text=ember] at (0,-2.5) {visits all 5: weight $-5$};}
+\end{tikzpicture}}
+\end{column}
+\end{columns}
+\sources{NP-completeness of Hamiltonian Cycle: Garey \& Johnson \cite{garey1979}.}
+\end{frame}
+
+% ======================================================================= 12
+\begin{frame}{Takeaways}
+\framesubtitle{Arbitrage is a negative cycle, and we can prove we find it}
+\begin{columns}[T]
+\begin{column}{0.62\textwidth}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}m{0.9cm}@{}m{0.88\linewidth}@{}}
+\bignum{1} & \textbf{Model.} $-\log$ turns ``product $>1$'' into ``cycle weight $<0$''.\\[8pt]
+\bignum{2} & \textbf{Proof.} Paths have $\le n-1$ edges, so $n-1$ rounds settle every distance. Round $n$ is a complete test, and $\mathrm{pred}$ pointers give the trade.\\[8pt]
+\bignum{3} & \textbf{Reality.} On real exchanges, fees close almost every gap.\\
+\end{tabular}
+\vskip18pt
+{\Large\biolinum\bfseries Thank you! Questions?\par}
+\end{column}
+\begin{column}{0.34\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[fill=white,draw=line,inner sep=5pt] {\qrcode[height=2.7cm]{\demourl}};
+\end{tikzpicture}\\[4pt]
+{\footnotesize\bfseries Try the demo\par}
+{\scriptsize\href{\demourl}{\color{sea}emmanueladutwum123.github.io/}\\\href{\demourl}{\color{sea}fx-arbitrage-graph}\par}
+\vskip8pt
+{\footnotesize\bfseries Code, proofs and data\par}
+{\scriptsize\href{https://github.com/emmanueladutwum123/fx-arbitrage-graph}{\color{sea}github.com/emmanueladutwum123/}\\\href{https://github.com/emmanueladutwum123/fx-arbitrage-graph}{\color{sea}fx-arbitrage-graph}\par}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ======================================================================= references
+\begin{frame}[t]{References}
+\vskip-6pt\fontsize{7pt}{8.2pt}\selectfont\setlength{\bibsep}{1.2pt}
+\begin{multicols}{2}
+\raggedright
+\nocite{*}
+\bibliographystyle{abbrvnat}
+\bibliography{references}
+\end{multicols}
+\end{frame}
+
+% ======================================================================= appendix
+\appendix
+
+\begin{frame}{A1.\enspace The demo run, round by round}
+\framesubtitle{Backup if the demo cannot load}
+{\small Distances $d(v)$ after each round (natural log). Market: USD, EUR, GBP, JPY, GHS, 0.05\% cost per trade.\par}
+\vskip6pt
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\centering
+{\small\bfseries Fair market\par}\vskip3pt
+{\footnotesize\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+round & USD & EUR & GBP & JPY & GHS\\\midrule
+0 & 0 & 0 & 0 & 0 & 0\\
+1 & $-.235$ & $-.152$ & 0 & $-5.246$ & $-2.720$\\
+2 & $-.235$ & $-.152$ & 0 & $-5.246$ & $-2.720$\\
+\bottomrule
+\end{tabular}}
+\vskip6pt
+{\small Round 2 changes nothing $\Rightarrow$ \yes\ no arbitrage.\par}
+\end{column}
+\begin{column}{0.60\textwidth}
+\centering
+{\small\bfseries EUR$\to$JPY quote raised by 0.8\%\par}\vskip3pt
+{\footnotesize\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+round & USD & EUR & GBP & JPY & GHS\\\midrule
+0 & 0 & 0 & 0 & 0 & 0\\
+1 & $-.235$ & $-.152$ & 0 & $-5.246$ & $-2.720$\\
+2 & $-.242$ & $-.158$ & $-.006$ & $-5.253$ & $-2.727$\\
+3 & $-.249$ & $-.165$ & $-.013$ & $-5.260$ & $-2.734$\\
+4 & $-.255$ & $-.171$ & $-.019$ & $-5.266$ & $-2.740$\\
+\color{ember}\bfseries 5 & \color{ember}$-.262$ & \color{ember}$-.178$ & \color{ember}$-.026$ & \color{ember}$-5.273$ & \color{ember}$-2.747$\\
+\bottomrule
+\end{tabular}}
+\vskip6pt
+{\small Still improving in round $n=5$ $\Rightarrow$ negative cycle. Walking back along $\mathrm{pred}$:\\
+\alert{GHS $\to$ EUR $\to$ JPY $\to$ GHS}, which turns 1{,}000{,}000 GHS into 1{,}006{,}489 GHS.\par}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{A2.\enspace Why walking back along $\mathrm{pred}$ finds the cycle}
+\framesubtitle{For questions}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8,transform shape]
+  \node[cur,draw=ember,fill=emberfog] (v) at (0,-0.2) {$v$};
+  \node[cur] (t1) at (0,1.05) {};
+  \node[hot] (c0) at (0,2.35) {$x_n$};
+  \node[hot] (c1) at (1.25,3.3) {};
+  \node[hot] (c2) at (0,4.25) {};
+  \node[hot] (c3) at (-1.25,3.3) {};
+  \draw[arr,mist] (v) -- (t1);
+  \draw[arr,mist] (t1) -- (c0);
+  \draw[hotarr] (c0) -- (c3);
+  \draw[hotarr] (c3) -- (c2);
+  \draw[hotarr] (c2) -- (c1);
+  \draw[hotarr] (c1) -- (c0);
+  \node[font=\footnotesize\itshape,text=mist,anchor=west] at (0.4,0.45) {tail};
+  \node[font=\footnotesize\itshape,text=ember] at (0,3.3) {cycle};
+  \node[font=\footnotesize,text=mist,align=center] at (0,-1.1) {arrows point to $\mathrm{pred}$};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.60\textwidth}
+\begin{thm}{Lemma 4.}
+If the $\mathrm{pred}$ pointers ever form a cycle, that cycle has negative weight.
+\end{thm}
+\begin{pf}
+When a pointer $\mathrm{pred}(v)=u$ is set, $d(v)=d(u)+w(u,v)$; afterwards $d(u)$ can only drop, so $d(v)\ge d(u)+w(u,v)$ stays true. For the \emph{last} pointer set on the cycle the inequality was strict just before. Adding around the cycle, the $d$'s cancel as in Theorem 3, leaving $0>w(C)$. $\blacksquare$
+\end{pf}
+\begin{thm}{Theorem 4.}
+If $v$ changed in round $n$, following $\mathrm{pred}$ $n$ times from $v$ lands on a negative cycle.
+\end{thm}
+{\footnotesize The chain cannot reach the source without repeating a vertex (that would give a path cheaper than round $n-1$ allows). One pointer per vertex, so it is a tail then a cycle, with fewer than $n$ tail vertices.\par}
+\end{column}
+\end{columns}
+\sources{Complete proof: \texttt{docs/theory.md}, Section 3 \cite{adutwum2026}.}
+\end{frame}
+
+\begin{frame}{A3.\enspace Counting the cycles brute force would check}
+\framesubtitle{For questions}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+In a market where every pair is quoted both ways (a complete directed graph):
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item choose which $k$ currencies are on the cycle: $\binom{n}{k}$ ways;
+  \item arrange them in a directed cycle: fix one, order the rest, $(k-1)!$ ways.
+\end{itemize}
+\[
+\#\text{cycles}=\sum_{k=2}^{n}\binom{n}{k}(k-1)!
+\]
+{\small Check $n=3$: three 2-cycles and two triangles, $3+2=5$.\par}
+\end{column}
+\begin{column}{0.41\textwidth}
+\centering
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}rr@{}}
+\toprule
+$n$ & cycles\\\midrule
+3 & 5\\
+5 & 84\\
+7 & 2{,}365\\
+10 & 1{,}112{,}073\\
+12 & 119{,}481{,}284\\
+\bottomrule
+\end{tabular}}
+\vskip8pt
+{\small Real market in my data: $\approx$680 assets.\par}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}

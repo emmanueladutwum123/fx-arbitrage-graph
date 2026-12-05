@@ -25,3 +25,8 @@ node_modules/
 # C++ build output
 cpp/build/
 *.so
+
+# LaTeX build output
+*.log
+*.blg
+*.aux

@@ -1,0 +1,109 @@
+% One-page cue card for "Free money in a circle?"  (Math 280)
+% Compiles with pdfLaTeX (Overleaf default) or XeLaTeX.
+\documentclass[10pt]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{amsmath}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage[letterpaper,landscape,margin=1.1cm,top=0.9cm,bottom=0.8cm]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\pagestyle{empty}
+
+\definecolor{ink}{HTML}{1F2430}
+\definecolor{sea}{HTML}{1F6F78}
+\definecolor{seafog}{HTML}{E3EEEE}
+\definecolor{ember}{HTML}{D2601A}
+\definecolor{emberfog}{HTML}{FBE6D6}
+\definecolor{mist}{HTML}{7D838C}
+\definecolor{line}{HTML}{D8D2C6}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=10pt,label={\color{ember}\textbullet}}
+
+\newtcolorbox{panel}[2][]{enhanced,colback=white,colframe=line,boxrule=0.5pt,sharp corners,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before skip=0pt,after skip=5pt,
+  title={#2},coltitle=sea,colbacktitle=seafog,fonttitle=\biolinum\bfseries\small,
+  toptitle=1pt,bottomtitle=1pt,fontupper=\small\raggedright,#1}
+\newcommand{\ask}{\leavevmode{\color{ember}\bfseries\footnotesize ASK}}
+\newcommand{\key}[1]{\tikz[baseline=(k.base)]\node[draw=ink!55,fill=white,rounded corners=1.5pt,
+  inner sep=1.6pt,minimum width=4mm,font=\scriptsize\bfseries,line width=.5pt] (k) {#1};}
+
+\begin{document}
+{\biolinum\bfseries\Large Free money in a circle?}\hfill
+{\small\color{mist}Cue card\enspace\textperiodcentered\enspace 18:00 talk + 2:00 questions\enspace\textperiodcentered\enspace
+demo: \color{sea}emmanueladutwum123.github.io/fx-arbitrage-graph}
+\par\vskip1pt{\color{ember}\rule{\linewidth}{1.2pt}}\par\vskip5pt
+
+\begin{minipage}[t]{0.475\linewidth}\vspace{0pt}
+\begin{panel}[fontupper=\normalsize]{Run sheet\hfill\normalfont\footnotesize clock = time when you leave the slide}
+\renewcommand{\arraystretch}{1.42}
+\begin{tabularx}{\linewidth}{@{}>{\color{ember}\bfseries}r@{\hspace{5pt}}>{\bfseries}l@{\hspace{5pt}}>{\color{mist}}r@{\hspace{7pt}}X@{}}
+1  & Title      & 0:15  & ``Can you make free money trading in a circle?''\\
+2  & Hook       & 1:15  & \$1M $\to$ \$1{,}006{,}489. \ask\ hands up: who'd take it?\\
+3  & Model      & 3:00  & currency = vertex, rate = directed edge. Two arrows: there and back loses ($0.999$). Arbitrage: cycle with $\prod r>1$.\\
+4  & $\boldsymbol{-\log}$ & 5:00  & \ask\ what is $\log ab$? Then $\textstyle\prod r>1 \iff \sum(-\log r)<0$; rate $>1$ gives a negative edge. \textbf{Slow down.}\\
+5  & B--F       & 7:00  & virtual source, all $d=0$. Relax: $d(u)+w<d(v)$. Invariant + round lemma (induction). ``Gossip.''\\
+6  & Proof 1    & 8:45  & path $\le n-1$ edges (\textbf{4a}). Cut loops (weight $\ge0$) $\Rightarrow$ $d=\delta$ after $n-1$.\\
+7  & Proof 2    & 10:30 & $\Rightarrow$ contrapositive; $\Leftarrow$ contradiction: sum cancels, $0\le w(C)$. Running track. \textbf{Slow down.}\\
+8  & Demo       & 13:00 & \key{F} stops round 2 $\cdot$ \key{M} \ask\ predict $\to$ round 5, GHS$\to$EUR$\to$JPY$\to$GHS $\cdot$ \key{L} fees on/off\\
+9  & Data       & 15:00 & no fees $\approx$100\%. \ask\ guess? Kraken \textbf{0\%}, Binance.US 6.6\%, both 13.8\%; best \$0.05 on \$13.\\
+10 & Dijkstra   & 16:00 & settles early, needs $w\ge0$. $O(VE)=O(n^3)$ vs 1{,}112{,}073 cycles at $n=10$.\\
+11 & Discussion & 17:15 & best loop? 30\,s pairs $\to$ hint $w=-1$ $\to$ Hamiltonian $\Rightarrow$ NP-hard.\\
+12 & Takeaways  & 18:00 & model, proof, reality. ``Thank you, questions?''\\
+\end{tabularx}
+\end{panel}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}\vspace{0pt}
+\begin{panel}{The math in one line each}
+\begin{itemize}
+  \item \textbf{Thm 1.} $w=-\log r$: arbitrage $\iff w(C)<0$ (log increasing, log of product = sum).
+  \item \textbf{Invariant.} every $d(v)$ is a real walk's weight.
+  \item \textbf{Round lemma.} after round $k$, $d(v)\le$ best walk with $\le k$ edges. Induction on $k$.
+  \item \textbf{Lemma 4a.} path has $\le n-1$ edges ($k+1$ distinct vertices $\le n$).
+  \item \textbf{Thm 2.} no neg.\ cycle $\Rightarrow$ $d=\delta$ after $n-1$ rounds.
+  \item \textbf{Thm 3.} round $n$ changes $\iff$ neg.\ cycle.
+  \item \textbf{Trade.} walk back $n$ steps on pred (pigeonhole: tail + cycle, $\rho$ shape); pointer cycles are negative.
+\end{itemize}
+\end{panel}
+\begin{panel}{Demo backup}
+\begin{itemize}
+  \item Tab open and on \key{F} before class.
+  \item No internet: \texttt{cd \textasciitilde/fx-arbitrage-graph/web}, \texttt{python3 -m http.server 8000}, open \texttt{localhost:8000}.
+  \item Nothing works: Appendix A1 table.
+\end{itemize}
+\end{panel}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.25\linewidth}\vspace{0pt}
+\begin{panel}{Numbers to know}
+\begin{itemize}
+  \item hook loop: $\times1.006489$ (+0.65\%)
+  \item fees: Kraken 0.80\%, Binance.US 0.02\%
+  \item 1{,}440 snapshots, every 5\,s, $\approx$2 h, 22 Nov 2026
+  \item $\approx$680 assets, 1{,}618 pairs
+  \item Kraken no fees: best \$61 on \$56{,}560
+  \item ECB rates: no arbitrage (consistent)
+\end{itemize}
+\end{panel}
+\begin{panel}{If they ask\ldots}
+\begin{itemize}
+  \item \textbf{Why minus?} turns it into a neg.\ cycle, which shortest-path methods detect.
+  \item \textbf{Log base?} any; rescales all weights by a positive constant.
+  \item \textbf{Why source $s$?} so every cycle is reachable.
+  \item \textbf{Best cycle?} no, \emph{some} cycle; best is NP-hard.
+  \item \textbf{Rounding?} only improvements $>10^{-12}$; every cycle re-priced.
+  \item \textbf{Get rich?} no: fees, speed, money on both exchanges.
+\end{itemize}
+\end{panel}
+\begin{tcolorbox}[enhanced,colback=emberfog,colframe=ember,boxrule=0pt,leftrule=2.4pt,sharp corners,
+   left=6pt,right=6pt,top=3pt,bottom=3pt,fontupper=\small]
+\textbf{Say out loud:} ``by induction'', ``by contrapositive'', ``by contradiction''. Point at the pictures.
+\end{tcolorbox}
+\end{minipage}
+\end{document}

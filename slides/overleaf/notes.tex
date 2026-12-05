@@ -1,0 +1,375 @@
+% Speaker notes and study guide for "Free money in a circle?"  (Math 280)
+% Compiles with pdfLaTeX (Overleaf default) or XeLaTeX.
+\documentclass[11pt]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{amsmath}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage[letterpaper,margin=2.2cm]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1F2430}
+\definecolor{sea}{HTML}{1F6F78}
+\definecolor{seafog}{HTML}{E3EEEE}
+\definecolor{ember}{HTML}{D2601A}
+\definecolor{emberfog}{HTML}{FBE6D6}
+\definecolor{mist}{HTML}{7D838C}
+\definecolor{line}{HTML}{D8D2C6}
+\color{ink}
+
+\titleformat{\section}{\biolinum\bfseries\LARGE}{}{0pt}{}[{\color{ember}\rule{1.5cm}{1.6pt}}]
+\titleformat{\subsection}{\biolinum\bfseries\large\color{sea}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{topsep=2pt,itemsep=2pt}
+
+% stage directions: shown in the script, not counted as spoken words
+\newcommand{\cue}[1]{{\color{ember}\small\textsf{[#1]}}}
+% one slide of the script: {number}{title}{time}{running total}
+\newenvironment{slide}[4]{%
+  \par\medskip
+  \begin{tcolorbox}[enhanced,breakable,colback=white,colframe=line,boxrule=0.5pt,sharp corners,
+     left=9pt,right=9pt,top=6pt,bottom=6pt,
+     title={\biolinum\bfseries Slide #1\enspace\textperiodcentered\enspace #2\hfill #3\enspace{\color{mist}\footnotesize(running #4)}},
+     coltitle=ink,colbacktitle=seafog,fonttitle=\normalsize]
+  \linespread{1.12}\selectfont\setlength{\parskip}{4pt}\obeylines}
+ {\end{tcolorbox}}
+\newtcolorbox{topic}[1]{enhanced,breakable,colback=white,colframe=sea,boxrule=0pt,leftrule=2.6pt,
+  sharp corners,left=9pt,right=9pt,top=6pt,bottom=6pt,title={#1},coltitle=sea,colbacktitle=white,
+  fonttitle=\biolinum\bfseries\large,before skip=10pt}
+\newtcolorbox{note}{enhanced,colback=emberfog,colframe=ember,boxrule=0pt,leftrule=2.6pt,
+  sharp corners,left=9pt,right=9pt,top=5pt,bottom=5pt}
+\newcommand{\why}{\textbf{\color{sea}Why you need it.}\ }
+\newcommand{\idea}{\textbf{\color{sea}The idea.}\ }
+\newcommand{\tryit}{\textbf{\color{sea}Try it.}\ }
+\newcommand{\sayit}{\textbf{\color{ember}Say it to the class.}\ }
+\newcommand{\selfcheck}{\textbf{\color{sea}Check yourself.}\ }
+\newcommand{\ans}[1]{{\color{mist}\small(Answer: #1)}}
+
+\begin{document}
+
+{\color{sea}\scshape\small Math 280\enspace\textperiodcentered\enspace Final presentation\par}
+\vskip4pt
+{\biolinum\bfseries\fontsize{26}{30}\selectfont Free money in a circle?\par}
+\vskip4pt
+{\Large Speaker notes and study guide\par}
+\vskip6pt
+{\color{ember}\rule{1.8cm}{2pt}\par}
+\vskip6pt
+Emmanuel Adutwum\enspace\textperiodcentered\enspace 18 minutes of talk + 2 minutes of questions\par
+Demo: \href{https://emmanueladutwum123.github.io/fx-arbitrage-graph/}{\color{sea}emmanueladutwum123.github.io/fx-arbitrage-graph}
+
+\begin{note}
+\textbf{How to use this.} Part 1 is what to understand before you rehearse. You do not need to memorise the
+proofs; you need to be able to explain \emph{why} each step is true. Part 2 is a full script timed at
+130 words per minute; it adds up to exactly 18:00. Read it aloud twice with a timer, then put it in your own
+words and present from the cue card. Parts 3--5 cover the demo, likely questions, and how to keep the room with you.
+\end{note}
+
+\subsection*{A three-day plan}
+\begin{description}[leftmargin=1.6cm,style=nextline,itemsep=1pt]
+  \item[Day 1] Topics 1--5 below. Do every ``Try it'' with pen and paper.
+  \item[Day 2] Topics 6--11. Run the demo yourself (F, then M, then L) until you can predict each round.
+  \item[Day 3] Rehearse the full talk twice with a timer, once in front of a friend. Then rehearse the Q\&A in Part 4.
+\end{description}
+
+% =====================================================================
+\section{Part 1: learn these first}
+
+\begin{topic}{1.\enspace Directed graphs: walks, paths and cycles}
+\why Every theorem in the talk is about paths and cycles. The difference between a \emph{walk} and a \emph{path} is the heart of the proof.
+
+\idea A \emph{directed graph} has arrows that go one way. A \emph{walk} follows arrows and may revisit vertices. A \emph{path} never repeats a vertex. A \emph{cycle} starts and ends at the same vertex. Because a path cannot revisit anything, a path in a graph with $n$ vertices has at most $n-1$ edges (Problem 4a on the handout).
+
+\tryit With 5 currencies, what is the longest a path can be? Write down a walk from USD to JPY that is \emph{not} a path.
+
+\sayit ``A path can't visit a currency twice, so with $n$ currencies it makes at most $n-1$ trades.''
+
+\selfcheck Why does a walk that repeats a vertex always contain a cycle? \ans{the part between the two visits starts and ends at the same vertex.}
+\end{topic}
+
+\begin{topic}{2.\enspace Logarithms: turning products into sums}
+\why The whole talk rests on one move: $-\log$ turns ``product $>1$'' into ``sum $<0$''.
+
+\idea Two facts. (1) $\log(ab)=\log a+\log b$, so the log of a product of rates is the sum of their logs. (2) $\log$ is strictly increasing: $x>y \iff \log x>\log y$, so inequalities survive. Multiplying by $-1$ flips the inequality, which turns ``bigger than 1'' into ``negative''. Any base works; I use the natural log $\ln$.
+
+Numbers worth knowing: $\ln 1=0$; $\ln 0.92\approx-0.083$; $\ln 150\approx5.01$. So a rate above 1 gives a \emph{negative} weight.
+
+\tryit Rates $2$ and $0.5$ form a cycle. Compute the product and the sum of the weights $-\ln r$. Then try $2$ and $0.6$.
+\ans{product $1$, weights $-0.693+0.693=0$; product $1.2$, weights sum to $-0.182<0$, an arbitrage.}
+
+\sayit ``Logs turn multiplying into adding, and the minus sign turns `make money' into `negative total'.''
+\end{topic}
+
+\begin{topic}{3.\enspace Just enough finance: rates, spreads and fees}
+\why Your audience knows graphs but not markets. You must explain why the graph is \emph{directed} and why fees matter.
+
+\idea A dealer buys from you at the \emph{bid} and sells to you at the higher \emph{ask}; the gap is the \emph{spread}. So dollars $\to$ euros $\to$ dollars loses a little: in the demo $0.91954\times1.08641=0.99900$. Exchanges also charge a \emph{taker fee} each time you trade at the posted price: Kraken 0.80\%, Binance.US 0.02\% (checked November 2026). My program takes fees out of every rate before it searches.
+
+\sayit ``Going there and back always costs you a little, which is why each pair of currencies needs two arrows.''
+
+\selfcheck Why can't the graph be undirected? \ans{$r(u,v)$ and $r(v,u)$ are different numbers, and their product is below 1.}
+\end{topic}
+
+\begin{topic}{4.\enspace Arbitrage and efficient markets}
+\why Slide 9's punchline is an economics claim, and you cite Fama and Shleifer \& Vishny for it.
+
+\idea \emph{Arbitrage} is a riskless profit from prices alone. If it were easy, traders would grab it and their trades would push prices back in line, so gaps close fast. This is the \emph{efficient market} idea (Fama, 1970). Shleifer and Vishny (1997) explain the \emph{limits}: costs, speed and capital mean small gaps can survive because nobody can profit from them. My data shows exactly this: cycles exist before fees, almost none after.
+
+\sayit ``The math finds the gaps. The market makes sure they're smaller than the cost of using them.''
+\end{topic}
+
+\begin{topic}{5.\enspace Shortest paths, relaxation and the triangle inequality}
+\why Bellman--Ford is built from one operation, relaxing an edge, and the proof uses the triangle inequality.
+
+\idea Keep a best-known cost $d(v)$ for every vertex. \emph{Relaxing} edge $u\to v$ asks: is ``reach $u$, then take this edge'' cheaper than what I have for $v$? If $d(u)+w(u,v)<d(v)$, lower $d(v)$ and remember $\mathrm{pred}(v)=u$. True shortest distances satisfy the \emph{triangle inequality} $\delta(v)\le\delta(u)+w(u,v)$: going to $u$ and then one more step is one way to reach $v$, so it cannot beat the best way.
+
+\sayit ``Relaxing an edge just asks: is going through $u$ a cheaper way to get to $v$?''
+\end{topic}
+
+\begin{topic}{6.\enspace Bellman--Ford by hand (do this one!)}
+\why If you have run it on paper, you can explain it calmly even if the demo fails.
+
+\idea Start every $d$ at $0$ (the virtual source). Relax every edge once per round, in a fixed order. If a round changes nothing, stop: no negative cycle. If round $n$ still changes something, there is a negative cycle.
+
+\tryit Three vertices $A,B,C$; edges in this order: $A\to B$ weight $1$, $B\to C$ weight $-2$, $C\to A$ weight $0.5$. The cycle weighs $-0.5$. Fill in the table, then check against it:
+
+\begin{center}\small
+\begin{tabular}{lrrrl}
+\toprule
+after round & $d(A)$ & $d(B)$ & $d(C)$ & what happened\\\midrule
+0 & 0 & 0 & 0 & start\\
+1 & $-1.5$ & 0 & $-2$ & $B\to C$ gives $-2$; then $C\to A$ gives $-1.5$\\
+2 & $-2$ & $-0.5$ & $-2.5$ & every vertex improves again\\
+3 ($=n$) & & $-1$ & & $A\to B$ still improves $\Rightarrow$ negative cycle\\
+\bottomrule
+\end{tabular}
+\end{center}
+Pointers at the end: $\mathrm{pred}(B)=A$, $\mathrm{pred}(C)=B$, $\mathrm{pred}(A)=C$. Walking back from $B$: $B\leftarrow A\leftarrow C\leftarrow B$, so the cycle is $A\to B\to C\to A$.
+
+\sayit ``Think of gossip: each round, news of a cheaper route travels one more edge.''
+\end{topic}
+
+\begin{topic}{7.\enspace The four proof techniques you use}
+\why Prof.\ Perry grades proofs. Name the technique out loud each time you use it.
+
+\begin{itemize}
+  \item \textbf{Induction} (round lemma): after round $k$, $d(v)\le$ the best walk with at most $k$ edges. Step: the best such walk ends with an edge $u\to v$; by round $k-1$, $d(u)$ was already small enough, so relaxing that edge in round $k$ makes $d(v)$ small enough.
+  \item \textbf{Contrapositive} (Theorem 3, $\Rightarrow$): instead of ``round $n$ changes $\Rightarrow$ negative cycle'', prove ``no negative cycle $\Rightarrow$ round $n$ changes nothing''.
+  \item \textbf{Contradiction} (Theorem 3, $\Leftarrow$): assume a negative cycle \emph{and} no change, and derive $0\le w(C)<0$.
+  \item \textbf{Telescoping sum}: add the inequalities around a cycle; every $d(x_i)$ appears once on each side and cancels.
+\end{itemize}
+\selfcheck Why is it fine to add inequalities? \ans{if $a\le b$ and $c\le d$ then $a+c\le b+d$; all $d$ values are finite real numbers.}
+\end{topic}
+
+\begin{topic}{8.\enspace Why negative cycles break ``shortest path''}
+\why This is why Theorem 2 needs its hypothesis, and why Dijkstra fails.
+
+\idea If a cycle has negative weight, going around it once more always lowers the total. So there is no shortest \emph{walk}: you can always do better. Without negative cycles, cutting a loop out of a walk never makes it heavier, so a shortest walk can always be taken to be a path. That is the only place Theorem 2 uses its hypothesis.
+
+\sayit ``With a negative cycle, every extra lap is cheaper, so `shortest' stops making sense.''
+\end{topic}
+
+\begin{topic}{9.\enspace Predecessor pointers and the pigeonhole principle}
+\why This is how the algorithm gives you the actual trade, and a nice discrete-math moment if someone asks.
+
+\idea Every vertex has at most one pointer, $\mathrm{pred}(v)$. Follow pointers from any vertex: among $n$ vertices you must repeat within $n$ steps (\emph{pigeonhole}). After the first repeat you go round the same loop forever, so the picture looks like the letter $\rho$: a tail, then a cycle. Lemma 4 shows any cycle of pointers has negative weight, so it is an arbitrage.
+
+\selfcheck Why walk back exactly $n$ steps before reading off the cycle? \ans{the tail has fewer than $n$ vertices, so after $n$ steps you are certainly on the cycle.}
+\end{topic}
+
+\begin{topic}{10.\enspace Dijkstra, big-O, and counting cycles}
+\why Slide 10 answers the obvious question ``why not the faster algorithm?''
+
+\idea Dijkstra picks the closest unfinished vertex and never changes it again. That is safe only when no edge is negative. Counterexample: $s\to a$ costs $1$, $s\to b$ costs $2$, $b\to a$ costs $-2$. Dijkstra fixes $a$ at $1$, but $s\to b\to a$ costs $0$.
+Bellman--Ford does at most $n$ rounds of $|E|$ relaxations, so $O(VE)$, which is $O(n^3)$ when every pair is quoted.
+Brute force would check every cycle: choose $k$ currencies, $\binom{n}{k}$ ways, and arrange them in a cycle, $(k-1)!$ ways. Total $\sum_{k=2}^{n}\binom{n}{k}(k-1)!$, already $1{,}112{,}073$ for $n=10$.
+
+\selfcheck Why $(k-1)!$ and not $k!$? \ans{rotating a cycle gives the same cycle, so fix one vertex and order the other $k-1$.}
+\end{topic}
+
+\begin{topic}{11.\enspace Hamiltonian cycles and NP-hardness (for the discussion)}
+\why Your discussion question ends here, so you should be able to explain the answer simply.
+
+\idea A \emph{Hamiltonian cycle} visits every vertex exactly once. Deciding whether a graph has one is a famous NP-complete problem: nobody knows a fast algorithm, and finding one would solve thousands of other hard problems. Give every edge weight $-1$. A simple cycle with $k$ edges weighs $-k$, so the most negative simple cycle weighs $-n$ exactly when there is a Hamiltonian cycle. So a fast ``best arbitrage'' finder would give a fast Hamiltonian cycle finder. That is why ``find the best loop'' is NP-hard, while ``find some loop'' takes $O(VE)$.
+
+\sayit ``Finding \emph{a} profitable loop is easy. Finding the \emph{best} one is as hard as one of the most famous hard problems.''
+\end{topic}
+
+% =====================================================================
+\section{Part 2: the script}
+
+Timings are at 130 words per minute plus the pauses marked in the stage directions (orange brackets, not words to say).
+\emph{Read it aloud first, then say it in your own words.} Sounding like yourself matters more than matching every word.
+
+\begin{slide}{1}{Title}{0:15}{0:15}
+Good morning, everyone. I'm Emmanuel. My project asks a simple question with a discrete math answer: can you make free money by trading currencies in a circle? Let's find out.
+\end{slide}
+
+\begin{slide}{2}{Can you make money just by trading in a circle?}{1:00}{1:15}
+Imagine you have one million dollars and three exchange desks. The first turns dollars into euros. The second turns euros into yen. The third turns yen back into dollars. You go around the circle once, and you come back with one million, six thousand, four hundred eighty-nine dollars.
+\cue{CLICK}
+Quick show of hands: who would take this trade?
+\cue{PAUSE 5 s, smile, count hands}
+Nothing was built, nothing was risked, and the gain came only from the prices. Traders call this arbitrage. My claim today is that finding it is a question about cycles in a directed graph, and that an algorithm we can prove correct, Bellman--Ford, answers it. So here's the plan: build the model, prove why the algorithm works, run it live, and test it on real data.
+\end{slide}
+
+\begin{slide}{3}{The model}{1:45}{3:00}
+Here's the model. Every currency is a vertex, and every price quote is a directed edge. An edge from u to v carries a number, r of u v, the rate: one unit of u buys r units of v.
+\cue{POINT at the top arrow}
+One dollar buys about point nine two euros.
+\cue{POINT at the bottom arrow}
+And one euro buys about one point oh nine dollars. Why two separate arrows? Because buying and selling are not the same price. A dealer buys from you a little low and sells to you a little high. So if you go from dollars to euros and straight back, you keep point nine nine nine of your money. You lose a little. In my program, fees are already taken out of every rate, so every edge is a trade you could really make.
+Now follow a cycle. Trade along the edges and come back to where you began. Your money gets multiplied by every rate on the way, so the cycle turns one unit into R of C, the product of its rates. If that product is bigger than one, you made money without taking any risk. That's our definition of arbitrage. So the question is: does a graph with hundreds of vertices contain a cycle whose product is bigger than one? We can't check them one by one. Ten currencies already have over a million cycles.
+\end{slide}
+
+\begin{slide}{4}{Products are hard, sums are easy}{2:00}{5:00}
+Here's the problem. Graph algorithms add weights along paths, but our question is about a product. So we change the labels.
+\cue{ASK}
+Quick question: what's the log of a times b?
+\cue{wait about 8 s for ``log a plus log b''}
+Right. That's the whole trick. Give each edge the weight w equals minus the log of its rate. Theorem one says a cycle is an arbitrage exactly when its total weight is negative.
+The proof is this chain, and it uses only two facts about logs. First, the log of a product is the sum of the logs. Second, log is strictly increasing, so inequalities keep pointing the same way. The product is bigger than one, if and only if its log is bigger than zero, if and only if the sum of the logs is positive, if and only if the sum of minus the logs is negative. Every step goes both ways, so it's a real if and only if.
+\cue{POINT at the curve}
+Look at the curve. A rate below one, like dollars to euros, gets a small positive weight. A rate above one, like pounds to dollars, gets a negative weight. So this graph is full of negative edges, and that will matter in a few minutes, when we get to Dijkstra.
+Why the minus sign? Without it, we'd be hunting for a cycle with positive weight, which is a longest-path problem. With it, we're hunting for a negative cycle, and that's exactly what shortest-path algorithms are built to notice.
+\end{slide}
+
+\begin{slide}{5}{Bellman--Ford}{2:00}{7:00}
+Bellman--Ford computes shortest distances from one starting vertex. We don't know where a profitable loop might be, so we add an imaginary source, s, with an edge of weight zero to every currency.
+\cue{POINT at s}
+Now every vertex is reachable, and so is every negative cycle. In the code we never build s. We just start every distance at zero.
+The basic move is called relaxing an edge.
+\cue{POINT at u and v}
+Say our best known cost to reach v is one. We find an edge from u, which costs two to reach, with weight minus three. Two plus minus three is minus one, which beats one. So we lower d of v to minus one, and we remember that v's best predecessor is u. One round relaxes every edge once. Notice that nothing is ever final: any distance can still drop in a later round.
+Two facts make this work. First, an invariant: every value d of v is the weight of a real walk from s to v. It's true at the start, and each relaxation just extends a walk by one edge. Second, the round lemma: after round k, d of v is at most the best walk to v with at most k trades. That's induction on k. You can picture it like gossip: each round, news of a cheaper route travels one more edge.
+The program runs at most n rounds. If a round changes nothing, we stop: no arbitrage. If round n still changes something, we follow the pointers back and read off the cycle. The next two slides prove why that works.
+\end{slide}
+
+\begin{slide}{6}{Why $n-1$ rounds are enough}{1:45}{8:45}
+Here's the first half of the proof. It starts from the lemma on our graph handout, problem four a. A path never repeats a vertex. A path with k edges visits k plus one different vertices, and there are only n, so k is at most n minus one.
+Theorem two: if the graph has no negative cycle, then after n minus one rounds, every d value is exactly the true shortest distance.
+\cue{POINT at the picture}
+Here's the idea. Take any walk to v, like s, a, b, c, a, v. It visits a twice, so the part in between is a loop. There are no negative cycles, so that loop weighs zero or more. Cut it out, and the walk gets no heavier. Keep cutting, and you reach a path. So some shortest walk is a path, and by the lemma it has at most n minus one edges.
+By the round lemma, after round n minus one, d of v is at most that path's weight. By the invariant, d of v is the weight of a real walk, so it can't be below the shortest distance. Both inequalities together give equality. So the proof is really two inequalities squeezing d of v from both sides.
+Notice where we used the hypothesis: only to say that cutting a loop never hurts. That's exactly what fails when there's arbitrage.
+\end{slide}
+
+\begin{slide}{7}{Round $n$ detects arbitrage}{1:45}{10:30}
+Theorem three is the actual test: round n changes something if and only if there's a negative cycle.
+Forward direction, by contrapositive. Suppose there's no negative cycle. Theorem two says that after round n minus one, the d values are the true distances. True distances satisfy the triangle inequality: the best route to u, plus one more edge, is a route to v. So nothing can improve in round n.
+Backward direction, by contradiction. Take a negative cycle, x zero around to x k, which is x zero again, and suppose round n changed nothing. Then every edge on the cycle satisfies: d of x i is at most d of x i minus one, plus the edge weight. Now add up all k inequalities.
+\cue{POINT at the cycle}
+It's like a lap of a running track: you finish exactly where you started. Each d value shows up once on the left and once on the right, so they cancel. We're left with zero is at most w of C. But w of C is negative. Contradiction.
+Last, we want the actual trade, not just a yes. From a vertex that changed in round n, follow the pointers back n steps. You land on a cycle of pointers, and every such cycle is negative. That proof is in the appendix. Now let me show you this running.
+\end{slide}
+
+\begin{slide}{8}{Live demo}{2:30}{13:00}
+\cue{SWITCH to the browser tab; allow about 20 s in total for key presses and the prediction}
+This runs in the browser with the same algorithm as my Python code. If you want to follow along, scan the QR code.
+\cue{PRESS F}
+This is a fair market. Five currencies, every pair quoted both ways, so twenty directed edges. The prices come from one consistent list, with a small cost on every trade. All distances start at zero.
+\cue{PRESS $\rightarrow$}
+Round one. Several distances drop. Dollars to yen has a big negative weight, because one dollar buys a hundred and fifty yen.
+\cue{PRESS $\rightarrow$}
+Round two. Nothing changes. So by theorem three, we stop right here: no negative cycle, no arbitrage.
+\cue{PRESS M}
+Now I break one price. I raise the euro to yen quote by eight tenths of a percent. You can see the cell highlighted.
+\cue{ASK}
+Prediction time: will it stop at round two again?
+\cue{PRESS $\rightarrow$ four times, slowly}
+Round one, two, three, four. Something improves every time. That's the warning sign. A shortest path here has at most four edges, so after round four nothing should improve.
+\cue{PRESS $\rightarrow$}
+Round five is the check. It still improves, so theorem three says there's a negative cycle. The algorithm walks back the pointers and draws it in orange: Ghana cedis to euros to yen, and back to cedis. One million cedis comes back as about one million, six thousand, four hundred.
+\cue{PRESS L}
+Last, the live snapshot: real prices for every trading pair on Kraken and Binance dot U S, recorded in November. With each exchange's real fees, Bellman--Ford stops after a few rounds. Nothing.
+\cue{CLICK ``no fees''}
+Turn fees off, and suddenly there are cycles. But look at the returns: hundredths of a percent, worth a few dollars. So the algorithm works. The honest question is how often real markets offer anything.
+\cue{SWITCH back to the slides}
+\end{slide}
+
+\begin{slide}{9}{Real data}{2:00}{15:00}
+Here's the honest test. I recorded the best prices for every trading pair on both exchanges every five seconds. That's fourteen hundred and forty snapshots, about two hours of market. As a control, I also checked the European Central Bank's reference rates: thirty currencies, no arbitrage, as expected, because those rates are published to be consistent.
+\cue{POINT at the bars}
+Now the crypto exchanges, with no fees. Kraken: every single snapshot has a profitable loop. Binance dot U S: ninety-nine and a half percent.
+\cue{ASK}
+So, your guess: once we add the real fees, how many survive? Half? A quarter?
+\cue{take one or two guesses, about 10 s, then CLICK}
+Kraken charges eight tenths of a percent per trade. Zero snapshots. Not one cycle in two hours. Binance dot U S charges only two hundredths of a percent, so a few survive, in about seven percent of snapshots, each worth less than a fifth of a cent. Combining both exchanges, about fourteen percent have a cycle, and the best would earn five cents on thirteen dollars. And without fees, most cycles last a single snapshot, five seconds or less. By the time you sent three orders, the prices would have moved.
+So the math is exactly right: the negative cycles really are there. But economists wouldn't be surprised. Fama's efficient-market idea says gaps like this get closed, and Shleifer and Vishny explain why the leftovers aren't worth trading. The gaps are smaller than the cost of using them.
+\end{slide}
+
+\begin{slide}{10}{Why not Dijkstra?}{1:00}{16:00}
+You might ask: why not Dijkstra, which is faster? Dijkstra settles the nearest vertex and never looks at it again. That's only safe when no weight is negative.
+\cue{POINT at the triangle}
+Here, Dijkstra settles a at one, but going through b costs zero. Our graph has negative edges everywhere, and with a negative cycle a shortest path doesn't even exist. Bellman--Ford never settles anything early, which is exactly why it can handle this.
+The cost: at most n rounds over E edges, so order V times E, or n cubed for a full market.
+\cue{POINT at the chart}
+Checking every cycle instead explodes: over a million for just ten currencies. So we pay a little more time than Dijkstra, and in return we get an algorithm that is correct on exactly the graphs we care about.
+\end{slide}
+
+\begin{slide}{11}{Your turn (discussion)}{1:15}{17:15}
+Now it's your turn. Bellman--Ford finds a profitable loop. Can we quickly find the most profitable one? Talk to your neighbor for thirty seconds.
+\cue{PAUSE 30 s while they talk}
+\cue{CLICK}
+Here's a hint: give every edge weight minus one. Which simple cycle is the most negative?
+\cue{take one answer, about 15 s}
+\cue{CLICK}
+Exactly: the one through every vertex, a Hamiltonian cycle. So finding the best loop is NP-hard, but finding some loop is easy.
+\end{slide}
+
+\begin{slide}{12}{Takeaways}{0:45}{18:00}
+To sum up. One: minus log turns a question about products into a question about sums, and arbitrage becomes a negative cycle. Two: a path has at most n minus one edges, our problem four a, so n minus one rounds settle every distance, round n is a complete test, and the pointers hand us the trade. Three: on real exchanges, fees close almost every gap. Everything is at these links, so scan the code to try it yourself. Thank you for listening, and I'm happy to take questions.
+\cue{leave this slide up during questions}
+\end{slide}
+
+% =====================================================================
+\section{Part 3: running the demo}
+
+\begin{itemize}
+  \item \textbf{Before class:} open \href{https://emmanueladutwum123.github.io/fx-arbitrage-graph/}{\color{sea}emmanueladutwum123.github.io/fx-arbitrage-graph} in a tab next to the slides. Press F once so it is ready. Turn on full screen and check it is readable from the back row.
+  \item \textbf{Keys:} \textbf{F} fair market, \textbf{M} mispriced, \textbf{L} live snapshot, \textbf{$\rightarrow$} or Space next round, \textbf{R} reset, \textbf{E} run to the end, \textbf{A} auto-play.
+  \item \textbf{What to predict out loud:} fair market stops after round 2; mispriced keeps improving through round 5 and shows GHS $\to$ EUR $\to$ JPY $\to$ GHS.
+  \item \textbf{No internet?} Run it from your laptop. In Terminal: \texttt{cd \textasciitilde/fx-arbitrage-graph/web \&\& python3 -m http.server 8000}, then open \texttt{http://localhost:8000}.
+  \item \textbf{Demo won't load at all?} Skip to Appendix A1 in the slides. It shows the same run as a table; talk through rounds 2 and 5 from it.
+\end{itemize}
+
+% =====================================================================
+\section{Part 4: questions you may get}
+
+\begin{description}[style=nextline,leftmargin=0.6cm,itemsep=4pt]
+  \item[Why $-\log$ and not just $\log$?] With $\log$ we would look for a cycle of \emph{positive} weight, a longest-path problem. The minus sign makes it a negative cycle, which shortest-path algorithms detect.
+  \item[Does the base of the log matter?] No. Changing base multiplies every weight by the same positive constant, which keeps the sign of every cycle.
+  \item[Why add a virtual source?] So every vertex, and every negative cycle, is reachable. Starting from one currency could miss a cycle it cannot reach.
+  \item[Why $n$ rounds and not $n-1$?] $n-1$ rounds are enough to settle the distances when there is no negative cycle. Round $n$ is the extra round that tests for one.
+  \item[Does it find the best arbitrage?] No, it finds \emph{some} negative cycle. Finding the best one is NP-hard (the discussion question).
+  \item[What about rounding errors?] The code only counts an improvement bigger than $10^{-12}$ and re-prices every cycle it reports, so float noise is never reported as arbitrage.
+  \item[Could a faster computer make money?] Not on these numbers. After fees almost nothing is left, and you would also need money on both exchanges, fast order execution, and enough volume at the best price.
+  \item[Why is Kraken 0\% but Binance.US not?] Fees. Kraken's taker fee is 0.80\% per trade; Binance.US's is 0.02\%. Three trades at 0.80\% cost about 2.4\%, far more than any gap.
+  \item[How did you deal with tokens that share a ticker?] Some symbols mean different coins on the two exchanges. If their dollar prices disagree by more than 10\%, the code treats them as different assets.
+  \item[What is SPFA?] A queue-based version of Bellman--Ford that only rescans vertices whose distance changed. Same worst case, usually faster in practice.
+\end{description}
+
+% =====================================================================
+\section{Part 5: keeping the room with you}
+
+\begin{itemize}
+  \item \textbf{Four planned interactions:} the show of hands (slide 2), ``log of $a$ times $b$'' (slide 4), ``will it stop at round two?'' (demo), and the fee guess (slide 9). Then the discussion question.
+  \item \textbf{Point, don't read.} Every slide has a picture. Point at it while you talk.
+  \item \textbf{Slow down on slides 4 and 7.} The $-\log$ step and the telescoping sum are the math your grade depends on. Pause after each ``if and only if''.
+  \item \textbf{Name the technique.} Say ``by induction'', ``by contrapositive'', ``by contradiction'' out loud. It shows you know what kind of proof you are giving.
+  \item \textbf{If you run long,} shorten slide 10 to one sentence and skip the live snapshot (L) in the demo.
+\end{itemize}
+
+\end{document}
